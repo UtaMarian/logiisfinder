@@ -1,0 +1,55 @@
+<l:PageBase x:Class="IISLogFinder.App.SearchPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:l="clr-namespace:IISLogFinder.App">
+  <DockPanel>
+    <Border DockPanel.Dock="Top" Style="{StaticResource Card}" Padding="14,10,6,4" KeyDown="FilterKey">
+      <StackPanel>
+        <WrapPanel x:Name="Fields"/>
+        <WrapPanel Margin="0,2,0,6">
+          <Button Style="{StaticResource Primary}" l:Ui.Icon="{StaticResource I.Search}" Content="Search" Click="Search"/>
+          <Button l:Ui.Icon="{StaticResource I.Close}" Content="Clear" Click="Clear"/>
+          <Button l:Ui.Icon="{StaticResource I.Export}" Content="Export…" Click="Export"/>
+          <ComboBox x:Name="Saved" Width="180" Margin="8,0,8,0" SelectionChanged="PickSaved" AutomationProperties.Name="Saved searches"/>
+          <Button l:Ui.Icon="{StaticResource I.Save}" Content="Save search…" Click="Save"/>
+          <Button x:Name="DeleteSavedButton" l:Ui.Icon="{StaticResource I.Trash}" Content="Delete saved" Click="DeleteSaved" Visibility="Collapsed"/>
+          <TextBlock Style="{StaticResource Note}" VerticalAlignment="Center" Margin="8,0,0,0" Text="Tips: 5xx, !404   *.aspx   10.0.0.0/8   re:^/api   a, b means a or b"/>
+        </WrapPanel>
+      </StackPanel>
+    </Border>
+    <DockPanel DockPanel.Dock="Top" Margin="0,10,0,8">
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+        <ComboBox x:Name="Sort" Width="180" Margin="0,0,12,0" SelectionChanged="SortPicked" AutomationProperties.Name="Sort"/>
+        <Button x:Name="Prev" l:Ui.Icon="{StaticResource I.Left}" Content="Previous" Click="PrevPage"/><Button x:Name="Next" FlowDirection="RightToLeft" l:Ui.Icon="{StaticResource I.Left}" Content="Next" Click="NextPage" Margin="0"/>
+      </StackPanel>
+      <TextBlock x:Name="Message" VerticalAlignment="Center" TextWrapping="Wrap"/>
+    </DockPanel>
+    <Grid>
+      <Grid.ColumnDefinitions><ColumnDefinition Width="*" MinWidth="300"/><ColumnDefinition Width="Auto"/><ColumnDefinition x:Name="DetailCol" Width="0"/></Grid.ColumnDefinitions>
+      <DataGrid x:Name="Grid" SelectionUnit="FullRow" SelectionChanged="ShowDetail" PreviewMouseRightButtonDown="RightClick" CanUserSortColumns="False">
+        <DataGrid.ContextMenu><ContextMenu x:Name="Menu"/></DataGrid.ContextMenu>
+        <DataGrid.RowStyle><Style TargetType="DataGridRow" BasedOn="{StaticResource {x:Type DataGridRow}}"><Style.Triggers>
+          <DataTrigger Binding="{Binding Severity}" Value="3"><Setter Property="Background" Value="{DynamicResource RowHigh}"/></DataTrigger>
+          <DataTrigger Binding="{Binding Severity}" Value="2"><Setter Property="Background" Value="{DynamicResource RowMedium}"/></DataTrigger>
+        </Style.Triggers></Style></DataGrid.RowStyle>
+        <DataGrid.Columns>
+          <DataGridTextColumn Header="Time" SortMemberPath="Ts" Binding="{Binding Ts, Converter={StaticResource Time}}" Width="140"/>
+          <DataGridTemplateColumn Header="Status" SortMemberPath="Status" ClipboardContentBinding="{Binding StatusFull}" Width="72"><DataGridTemplateColumn.CellTemplate><DataTemplate><Border Style="{StaticResource Pill}" Tag="{Binding Status, Converter={StaticResource Class}}"><TextBlock Text="{Binding StatusFull}"/></Border></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+          <DataGridTextColumn Header="Method" SortMemberPath="Method" Binding="{Binding Method}" Width="66"/>
+          <DataGridTextColumn Header="URL" SortMemberPath="Stem" Binding="{Binding Stem}" Width="260" ElementStyle="{StaticResource Trim}"/>
+          <DataGridTextColumn Header="Client IP" SortMemberPath="ClientIp" Binding="{Binding ClientIp}" Width="120"/>
+          <DataGridTextColumn Header="Query" SortMemberPath="Query" Binding="{Binding Query}" Width="200" ElementStyle="{StaticResource Trim}"/>
+          <DataGridTextColumn Header="ms" SortMemberPath="TimeTaken" Binding="{Binding TimeTaken, Converter={StaticResource Num}}" Width="66" ElementStyle="{StaticResource Right}" HeaderStyle="{StaticResource RightHead}"/>
+          <DataGridTextColumn Header="Sent" SortMemberPath="ScBytes" Binding="{Binding ScBytes, Converter={StaticResource Bytes}}" Width="76" ElementStyle="{StaticResource Right}" HeaderStyle="{StaticResource RightHead}"/>
+          <DataGridTextColumn Header="User" SortMemberPath="User" Binding="{Binding User}" Width="100" ElementStyle="{StaticResource Trim}"/>
+          <DataGridTextColumn Header="Site" SortMemberPath="Site" Binding="{Binding Site, Converter={StaticResource SiteName}}" Width="120" ElementStyle="{StaticResource Trim}"/>
+          <DataGridTextColumn Header="Host" SortMemberPath="Host" Binding="{Binding Host}" Width="140" ElementStyle="{StaticResource Trim}"/>
+          <DataGridTextColumn Header="User agent" SortMemberPath="Agent" Binding="{Binding Agent}" Width="300" ElementStyle="{StaticResource Trim}"/>
+          <DataGridTextColumn Header="Reason" SortMemberPath="Reason" Binding="{Binding Reason}" Width="120"/>
+        </DataGrid.Columns>
+      </DataGrid>
+      <GridSplitter Grid.Column="1" Width="8" HorizontalAlignment="Center" Background="Transparent" x:Name="Split" Visibility="Collapsed"/>
+      <Border Grid.Column="2" x:Name="DetailCard" Style="{StaticResource Card}" Padding="0" Visibility="Collapsed">
+        <DockPanel><DockPanel DockPanel.Dock="Top" Margin="14,10,10,6"><Button DockPanel.Dock="Right" l:Ui.Icon="{StaticResource I.Close}" Content="Close" Click="CloseDetail" Margin="0" Padding="8,2"/><TextBlock Text="Request details" Style="{StaticResource H2}" VerticalAlignment="Center"/></DockPanel>
+          <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel x:Name="Details" Margin="14,0,14,12"/></ScrollViewer></DockPanel>
+      </Border>
+    </Grid>
+  </DockPanel>
+</l:PageBase>

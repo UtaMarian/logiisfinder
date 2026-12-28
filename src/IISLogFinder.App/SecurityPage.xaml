@@ -1,0 +1,28 @@
+<l:PageBase x:Class="IISLogFinder.App.SecurityPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:l="clr-namespace:IISLogFinder.App">
+  <DockPanel>
+    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+      <ComboBox x:Name="KindBox" Width="220" SelectionChanged="Pick" AutomationProperties.Name="Type of finding"/>
+      <TextBlock x:Name="Message" Style="{StaticResource Note}" VerticalAlignment="Center" Margin="12,0,0,0"/>
+    </DockPanel>
+    <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource Note}" Margin="0,8,0,0" Text="Findings are signs of an attack, not proof that it worked. IIS logs do not contain form contents, so attacks sent in a POST body are not visible, and neither are requests blocked by a WAF. Add your login pages in Settings to improve brute-force detection."/>
+    <Border DockPanel.Dock="Bottom" x:Name="Detail" Style="{StaticResource Card}" Margin="0,10,0,0" Visibility="Collapsed">
+      <DockPanel>
+        <Button DockPanel.Dock="Right" Style="{StaticResource Primary}" l:Ui.Icon="{StaticResource I.Search}" Content="Show requests" Click="Open" VerticalAlignment="Top" Margin="12,0,0,0"/>
+        <StackPanel><StackPanel Orientation="Horizontal"><l:Icon Style="{StaticResource HeadIcon}" Data="{StaticResource I.Shield}"/><TextBlock x:Name="DTitle" Style="{StaticResource H2}"/></StackPanel><TextBlock x:Name="DWhy" TextWrapping="Wrap" Margin="0,6,0,0"/><TextBlock x:Name="DWaf" Style="{StaticResource Note}" Margin="0,4,0,0"/>
+          <TextBox x:Name="DEvidence" IsReadOnly="True" TextWrapping="Wrap" MaxHeight="80" VerticalScrollBarVisibility="Auto" FontFamily="Consolas" Margin="0,8,0,0" AutomationProperties.Name="Example request"/></StackPanel>
+      </DockPanel>
+    </Border>
+    <DataGrid x:Name="Grid" SelectionChanged="Show" MouseDoubleClick="Open">
+      <DataGrid.Columns>
+        <DataGridTemplateColumn Header="Severity" SortMemberPath="Severity" ClipboardContentBinding="{Binding Severity, Converter={StaticResource Sev}}" Width="100" MinWidth="100"><DataGridTemplateColumn.CellTemplate><DataTemplate><Border Tag="{Binding Severity, Converter={StaticResource SevColor}}" Style="{StaticResource Pill}"><TextBlock Text="{Binding Severity, Converter={StaticResource Sev}}"/></Border></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+        <DataGridTextColumn Header="Type" Binding="{Binding Kind, Converter={x:Static l:KindConverter.It}}" Width="110" MinWidth="110"/>
+        <DataGridTextColumn Header="Source" Binding="{Binding Actor}" Width="170" MinWidth="170" ElementStyle="{StaticResource Trim}"/>
+        <DataGridTextColumn Header="Site" Binding="{Binding Site, Converter={StaticResource SiteName}}" Width="100" MinWidth="100" ElementStyle="{StaticResource Trim}"/>
+        <DataGridTextColumn Header="Requests" Binding="{Binding Count, Converter={StaticResource Num}}" SortMemberPath="Count" Width="80" MinWidth="80" ElementStyle="{StaticResource Right}" HeaderStyle="{StaticResource RightHead}"/>
+        <DataGridTextColumn Header="Reason" Binding="{Binding Reason}" Width="*" MinWidth="240" ElementStyle="{StaticResource Trim}"/>
+        <DataGridTextColumn Header="Result" Binding="{Binding Outcome}" Width="200" MinWidth="200" ElementStyle="{StaticResource Trim}"/>
+        <DataGridTextColumn Header="Last seen" Binding="{Binding Last, Converter={StaticResource Time}}" SortMemberPath="Last" Width="140" MinWidth="140"/>
+      </DataGrid.Columns>
+    </DataGrid>
+  </DockPanel>
+</l:PageBase>

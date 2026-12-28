@@ -1,0 +1,30 @@
+<Window x:Class="IISLogFinder.App.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:l="clr-namespace:IISLogFinder.App"
+        Title="IIS Log Finder" Width="1360" Height="860" MinWidth="980" MinHeight="620" WindowStartupLocation="CenterScreen" FontFamily="Segoe UI" FontSize="13" Background="{DynamicResource Page}" Foreground="{DynamicResource Ink}" UseLayoutRounding="True">
+  <DockPanel>
+    <Border DockPanel.Dock="Left" Width="188" Background="{DynamicResource Side}" BorderBrush="{DynamicResource Line}" BorderThickness="0" TextElement.Foreground="{DynamicResource SideInk}">
+      <DockPanel LastChildFill="False">
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="16,18,8,18"><Image Source="{StaticResource Logo}" Width="32" Height="32" Margin="0,0,10,0"/><TextBlock Text="IIS Log Finder" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource SideActiveInk}" VerticalAlignment="Center"/></StackPanel>
+        <RadioButton DockPanel.Dock="Top" x:Name="NavDash" Style="{StaticResource Nav}" l:Ui.Icon="{StaticResource I.Dashboard}" Content="Dashboard" Checked="Nav"/>
+        <RadioButton DockPanel.Dock="Top" x:Name="NavSearch" Style="{StaticResource Nav}" l:Ui.Icon="{StaticResource I.Search}" Content="Search" Checked="Nav"/>
+        <RadioButton DockPanel.Dock="Top" x:Name="NavSpikes" Style="{StaticResource Nav}" l:Ui.Icon="{StaticResource I.Pulse}" Content="Error spikes" Checked="Nav"/>
+        <RadioButton DockPanel.Dock="Top" x:Name="NavSecurity" Style="{StaticResource Nav}" l:Ui.Icon="{StaticResource I.Shield}" Content="Security" Checked="Nav"/>
+        <RadioButton DockPanel.Dock="Top" x:Name="NavImport" Style="{StaticResource Nav}" l:Ui.Icon="{StaticResource I.Import}" Content="Import" Checked="Nav"/>
+        <RadioButton DockPanel.Dock="Top" x:Name="NavSettings" Style="{StaticResource Nav}" l:Ui.Icon="{StaticResource I.Settings}" Content="Settings" Checked="Nav"/>
+        <TextBlock DockPanel.Dock="Bottom" x:Name="Foot" FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource SideMuted}" Margin="20,8,12,16"/>
+        <Button DockPanel.Dock="Bottom" x:Name="ThemeButton" Style="{StaticResource SideButton}" Click="SwitchTheme"/>
+      </DockPanel>
+    </Border>
+    <ProgressBar DockPanel.Dock="Top" x:Name="BusyBar" Height="3" BorderThickness="0" IsIndeterminate="False" Background="Transparent" Foreground="{DynamicResource Accent}" AutomationProperties.Name="Working"/>
+    <Border DockPanel.Dock="Top" x:Name="ScopeBar" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="20,7,20,10">
+      <WrapPanel>
+        <StackPanel Margin="0,0,12,0"><TextBlock Style="{StaticResource Label}" Text="Site"/><ComboBox x:Name="SiteBox" Width="180" SelectionChanged="SitePicked" AutomationProperties.Name="Site"/></StackPanel>
+        <StackPanel Margin="0,0,12,0"><TextBlock Style="{StaticResource Label}" Text="Period"/><ComboBox x:Name="PeriodBox" Width="170" SelectionChanged="PeriodPicked" AutomationProperties.Name="Period"/></StackPanel>
+        <StackPanel Margin="0,0,8,0"><TextBlock x:Name="FromLabel" Style="{StaticResource Label}" Text="From"/><TextBox x:Name="FromBox" Width="130" KeyDown="RangeKey" AutomationProperties.Name="From"/></StackPanel>
+        <StackPanel Margin="0,0,8,0"><TextBlock Style="{StaticResource Label}" Text="To"/><TextBox x:Name="ToBox" Width="130" KeyDown="RangeKey" AutomationProperties.Name="To"/></StackPanel>
+        <Button Content="Apply" Margin="0" Click="ApplyRange"/>
+        <TextBlock x:Name="RangeError" Foreground="{DynamicResource Bad}" VerticalAlignment="Bottom" Margin="4,0,0,6"/>
+      </WrapPanel>
+    </Border>
+    <ContentControl x:Name="Host" Margin="20,16,20,16" Focusable="False"/>
+  </DockPanel>
+</Window>

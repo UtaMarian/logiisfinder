@@ -1,0 +1,22 @@
+<l:PageBase x:Class="IISLogFinder.App.SpikesPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:l="clr-namespace:IISLogFinder.App">
+  <DockPanel>
+    <Border DockPanel.Dock="Top" Style="{StaticResource Card}" Height="210">
+      <DockPanel><DockPanel DockPanel.Dock="Top" Margin="0,0,0,6"><WrapPanel x:Name="Legend" DockPanel.Dock="Right"/><TextBlock Text="Errors over time" Style="{StaticResource H2}"/></DockPanel><l:TimeChart x:Name="Chart" AutomationProperties.Name="Errors over time"/></DockPanel>
+    </Border>
+    <TextBlock DockPanel.Dock="Top" x:Name="Message" Style="{StaticResource Note}" Margin="0,14,0,8"/>
+    <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource Note}" Margin="0,8,0,0" Text="A spike is a 5-minute interval with at least 20 errors that is far above the usual level for that site in the selected period. 401 responses are left out because Windows sign-in produces them normally. Choose a longer period for a more reliable normal level."/>
+    <DataGrid x:Name="Grid" MouseDoubleClick="Open">
+      <DataGrid.Columns>
+        <DataGridTextColumn Header="Started" Binding="{Binding Start, Converter={StaticResource Time}}" SortMemberPath="Start" Width="140" MinWidth="140"/>
+        <DataGridTextColumn Header="Ended" Binding="{Binding End, Converter={StaticResource Time}}" SortMemberPath="End" Width="140" MinWidth="140"/>
+        <DataGridTextColumn Header="Site" Binding="{Binding Site, Converter={StaticResource SiteName}}" Width="140" MinWidth="140"/>
+        <DataGridTemplateColumn Header="Type" SortMemberPath="Kind" ClipboardContentBinding="{Binding Kind}" Width="140" MinWidth="140"><DataGridTemplateColumn.CellTemplate><DataTemplate><Border><Border.Style><Style TargetType="Border" BasedOn="{StaticResource Pill}"><Setter Property="Tag" Value="4"/><Style.Triggers><DataTrigger Binding="{Binding Server}" Value="True"><Setter Property="Tag" Value="5"/></DataTrigger></Style.Triggers></Style></Border.Style><TextBlock Text="{Binding Kind}"/></Border></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+        <DataGridTextColumn Header="Errors" Binding="{Binding Errors, Converter={StaticResource Num}}" SortMemberPath="Errors" Width="75" MinWidth="75" ElementStyle="{StaticResource Right}" HeaderStyle="{StaticResource RightHead}"/>
+        <DataGridTextColumn Header="Error rate" Binding="{Binding Rate, Converter={StaticResource Num}, ConverterParameter='{}{0:0.#}%'}" SortMemberPath="Rate" Width="80" MinWidth="80" ElementStyle="{StaticResource Right}" HeaderStyle="{StaticResource RightHead}"/>
+        <DataGridTextColumn Header="Peak / 5 min" Binding="{Binding PeakErrors, Converter={StaticResource Num}}" SortMemberPath="PeakErrors" Width="95" MinWidth="95" ElementStyle="{StaticResource Right}" HeaderStyle="{StaticResource RightHead}"/>
+        <DataGridTextColumn Header="Usual / 5 min" Binding="{Binding Normal, Converter={StaticResource Num}, ConverterParameter='{}{0:0.#}'}" SortMemberPath="Normal" Width="100" MinWidth="100" ElementStyle="{StaticResource Right}" HeaderStyle="{StaticResource RightHead}"/>
+        <DataGridTextColumn Header="Main URLs (status, count)" Binding="{Binding TopUrls}" Width="*" MinWidth="240" ElementStyle="{StaticResource Trim}"/>
+      </DataGrid.Columns>
+    </DataGrid>
+  </DockPanel>
+</l:PageBase>

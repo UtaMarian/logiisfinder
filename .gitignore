@@ -1,0 +1,8 @@
+bin/
+obj/
+.tools/
+dist/
+.vs/
+*.user
+TestResults/
+sample-logs/

@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/IISLogFinder.App/IISLogFinder.App.csproj" />
+    <Project Path="src/IISLogFinder.Core/IISLogFinder.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/IISLogFinder.Tests/IISLogFinder.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/Bench/Bench.csproj" />
+  </Folder>
+</Solution>

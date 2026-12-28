@@ -1,0 +1,39 @@
+<l:PageBase x:Class="IISLogFinder.App.DashboardPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:l="clr-namespace:IISLogFinder.App">
+  <Grid>
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="230"/><RowDefinition Height="*" MinHeight="160"/></Grid.RowDefinitions>
+    <Border x:Name="WafBar" Visibility="Collapsed" Style="{StaticResource WarnBar}" Margin="0,0,0,12">
+      <DockPanel><Button DockPanel.Dock="Right" Content="Review WAF settings" Click="OpenWaf" Margin="12,0,0,0" VerticalAlignment="Center"/><l:Icon Style="{StaticResource WarnIcon}"/><TextBlock x:Name="WafText" TextWrapping="Wrap" VerticalAlignment="Center"/></DockPanel>
+    </Border>
+    <UniformGrid Grid.Row="1" x:Name="Tiles" Rows="1" Margin="-5,0,-5,12"/>
+    <Border Grid.Row="2" Style="{StaticResource Card}">
+      <DockPanel>
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+          <WrapPanel x:Name="Legend" DockPanel.Dock="Right" VerticalAlignment="Center"/>
+          <ComboBox x:Name="MeasureBox" Width="210" HorizontalAlignment="Left" SelectionChanged="MeasurePicked" AutomationProperties.Name="Chart"><ComboBoxItem IsSelected="True">Requests by status</ComboBoxItem><ComboBoxItem>Errors only (4xx and 5xx)</ComboBoxItem><ComboBoxItem>Response time (P95)</ComboBoxItem></ComboBox>
+        </DockPanel>
+        <l:TimeChart x:Name="Chart" AutomationProperties.Name="Requests over time"/>
+      </DockPanel>
+    </Border>
+    <DockPanel Grid.Row="3" Margin="0,14,0,0">
+      <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+        <TextBlock Text="Top" Style="{StaticResource H2}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+        <ComboBox x:Name="Dim" Width="150" SelectionChanged="TopPicked" AutomationProperties.Name="Group by"/>
+        <TextBlock Text="by" VerticalAlignment="Center" Margin="8,0"/>
+        <ComboBox x:Name="Order" Width="150" SelectionChanged="TopPicked" AutomationProperties.Name="Order by"/>
+        <TextBlock x:Name="Message" Style="{StaticResource Note}" TextAlignment="Right" VerticalAlignment="Center" Margin="16,0,0,0" Text="Double-click a row to see its requests. Drag across the chart to zoom."/>
+      </DockPanel>
+      <DataGrid x:Name="Grid" MouseDoubleClick="Open">
+        <DataGrid.Columns>
+          <DataGridTextColumn Header="Value" Binding="{Binding Text}" Width="*" ElementStyle="{StaticResource Trim}"/>
+          <DataGridTextColumn Header="Requests" Binding="{Binding Item.Count, Converter={StaticResource Num}}" SortMemberPath="Item.Count" Width="95" ElementStyle="{StaticResource Right}" HeaderStyle="{StaticResource RightHead}"/>
+          <DataGridTextColumn Header="4xx" Binding="{Binding Item.Errors4, Converter={StaticResource Num}}" SortMemberPath="Item.Errors4" Width="80" ElementStyle="{StaticResource Right}" HeaderStyle="{StaticResource RightHead}"/>
+          <DataGridTextColumn Header="5xx" Binding="{Binding Item.Errors5, Converter={StaticResource Num}}" SortMemberPath="Item.Errors5" Width="80" ElementStyle="{StaticResource Right}" HeaderStyle="{StaticResource RightHead}"/>
+          <DataGridTextColumn Header="Avg ms" Binding="{Binding Item.AvgMs, Converter={StaticResource Num}}" SortMemberPath="Item.AvgMs" Width="80" ElementStyle="{StaticResource Right}" HeaderStyle="{StaticResource RightHead}"/>
+          <DataGridTextColumn Header="P95 ms" Binding="{Binding Item.P95, Converter={StaticResource Num}}" SortMemberPath="Item.P95" Width="80" ElementStyle="{StaticResource Right}" HeaderStyle="{StaticResource RightHead}"/>
+          <DataGridTextColumn Header="P99 ms" Binding="{Binding Item.P99, Converter={StaticResource Num}}" SortMemberPath="Item.P99" Width="80" ElementStyle="{StaticResource Right}" HeaderStyle="{StaticResource RightHead}"/>
+          <DataGridTextColumn Header="Data sent" Binding="{Binding Item.Bytes, Converter={StaticResource Bytes}}" SortMemberPath="Item.Bytes" Width="90" ElementStyle="{StaticResource Right}" HeaderStyle="{StaticResource RightHead}"/>
+        </DataGrid.Columns>
+      </DataGrid>
+    </DockPanel>
+  </Grid>
+</l:PageBase>

@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "rules": [
+    { "id": "sqli-union", "category": "sqli", "severity": 3, "target": "request", "name": "UNION SELECT injection",
+      "any": ["union"], "pattern": "\\bunion\\b\\s*(all|distinct)?\\s*\\(?\\s*select\\b\\s*(null|\\d|@@|char\\s*\\(|concat|'|[\\w.\\[\\]]+\\s*,|.*\\bfrom\\b)" },
+    { "id": "sqli-tautology", "category": "sqli", "severity": 3, "target": "request", "name": "Always-true condition after a quote",
+      "any": ["'", "\""], "pattern": "['\"]\\s*\\)*\\s*(or|and|\\|\\|)\\s*\\(*\\s*['\"]?\\w+['\"]?\\s*(=|<|>|like\\b)" },
+    { "id": "sqli-numeric", "category": "sqli", "severity": 2, "target": "request", "name": "Numeric always-true condition",
+      "any": [" or ", " and "], "pattern": "\\b(or|and)\\s+\\(?\\d+\\s*=\\s*\\d+" },
+    { "id": "sqli-time", "category": "sqli", "severity": 3, "target": "request", "name": "Time-delay injection",
+      "any": ["waitfor", "sleep", "benchmark"], "pattern": "(\\bwaitfor\\s+delay\\b|\\b(pg_)?sleep\\s*\\(\\s*\\d|\\bbenchmark\\s*\\(\\s*\\d)" },
+    { "id": "sqli-exec", "category": "sqli", "severity": 3, "target": "request", "name": "SQL Server command execution",
+      "any": ["xp_", "sp_", "openrowset"], "pattern": "\\b(xp_cmdshell|xp_dirtree|xp_regread|sp_executesql|sp_oacreate|sp_configure|openrowset\\s*\\()" },
+    { "id": "sqli-schema", "category": "sqli", "severity": 3, "target": "request", "name": "Database schema discovery",
+      "any": ["information_schema", "sysobjects", "syscolumns", "sys.", "pg_catalog", "sqlite_master", "@@version"], "pattern": "(\\binformation_schema\\b|\\bsysobjects\\b|\\bsyscolumns\\b|\\bsys\\.(tables|databases|objects|columns)\\b|\\bpg_catalog\\b|\\bsqlite_master\\b|@@version\\b)" },
+    { "id": "sqli-stacked", "category": "sqli", "severity": 3, "target": "request", "name": "Stacked SQL statement",
+      "any": [";"], "pattern": ";\\s*((drop|alter|create|truncate)\\s+(table|database|user|login)\\b|insert\\s+into\\b|delete\\s+from\\b|update\\s+\\w+\\s+set\\b|declare\\s+@|exec(ute)?\\s*[\\s(])" },
+    { "id": "sqli-function", "category": "sqli", "severity": 2, "target": "request", "name": "Error-based SQL function",
+      "any": ["extractvalue", "updatexml", "load_file", "group_concat"], "pattern": "\\b(extractvalue|updatexml|load_file|group_concat)\\s*\\(" },
+    { "id": "sqli-comment", "category": "sqli", "severity": 2, "target": "request", "name": "Quote followed by SQL comment",
+      "any": ["'"], "pattern": "'\\s*\\)*\\s*;?\\s*(--|#|/\\*)" },
+
+    { "id": "trav-file", "category": "traversal", "severity": 3, "target": "request", "name": "Access to a system file",
+      "any": ["/etc/", "win.ini", "boot.ini", "system32", "web.config", "applicationhost.config", "/proc/self"], "pattern": "(/etc/(passwd|shadow|hosts|group)\\b|\\bwin\\.ini\\b|\\bboot\\.ini\\b|\\bsystem32\\b|\\bweb\\.config\\b|\\bapplicationhost\\.config\\b|/proc/self/)" },
+    { "id": "trav-deep", "category": "traversal", "severity": 3, "target": "request", "name": "Repeated directory traversal",
+      "any": ["../", "..\\"], "pattern": "(\\.\\.[\\\\/]+){2,}" },
+    { "id": "trav-encoded", "category": "traversal", "severity": 3, "target": "request", "name": "Overlong-encoded traversal",
+      "any": ["%c0%", "%c1%"], "pattern": "%c0%(ae|af|2f)|%c1%(9c|1c)" },
+    { "id": "trav-single", "category": "traversal", "severity": 1, "target": "request", "name": "Relative parent path",
+      "any": ["../", "..\\"], "pattern": "\\.\\.[\\\\/]" },
+
+    { "id": "scan-tool", "category": "scanner", "severity": 3, "target": "agent", "name": "Known scanning tool",
+      "any": ["sqlmap", "nikto", "nessus", "acunetix", "netsparker", "invicti", "nmap", "masscan", "zgrab", "dirbuster", "gobuster", "feroxbuster", "wpscan", "nuclei", "openvas", "w3af", "havij", "hydra", "ffuf", "wfuzz", "burp", "qualys", "arachni", "whatweb", "owasp", "dirb"],
+      "pattern": "(sqlmap|nikto|nessus|acunetix|netsparker|invicti|\\bnmap\\b|masscan|zgrab|dirbuster|gobuster|feroxbuster|wpscan|\\bnuclei\\b|openvas|w3af|havij|\\bhydra\\b|\\bffuf\\b|\\bwfuzz\\b|burp ?(suite|collaborator)|qualys|arachni|whatweb|owasp|\\bdirb\\b)" },
+    { "id": "scan-secret", "category": "scanner", "severity": 2, "target": "path", "name": "Probe for hidden files",
+      "any": ["/.env", "/.git", "/.svn", "/.aws", "/.ssh", "/.ht", "/.ds_store"], "pattern": "/\\.(env|git|svn|aws|ssh|htaccess|htpasswd|ds_store)\\b" },
+    { "id": "scan-app", "category": "scanner", "severity": 1, "target": "path", "name": "Probe for commonly attacked applications",
+      "any": ["/wp-", "xmlrpc.php", "phpmyadmin", "/cgi-bin/", "/actuator", "phpunit", "/solr/", "/manager/html", "/boaform", "/hnap1", "trace.axd", "elmah.axd"],
+      "pattern": "(/wp-(login|admin|config|content/plugins)|/xmlrpc\\.php|/phpmyadmin|/cgi-bin/|/actuator(/|$)|/vendor/phpunit|/solr/admin|/manager/html|/boaform|/hnap1|/trace\\.axd|/elmah\\.axd)" },
+    { "id": "scan-shell", "category": "scanner", "severity": 2, "target": "path", "name": "Probe for a web shell",
+      "any": ["shell.", "cmd.asp", "c99.", "r57."], "pattern": "/(web|cmd|asp|aspx|php|b374k)?shell\\.(php|aspx?|jsp)$|/cmd\\.aspx?$|/(c99|r57)\\.php$" }
+  ]
+}

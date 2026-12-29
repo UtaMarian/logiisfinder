@@ -1,0 +1,35 @@
+<!-- MSI counterpart of ..\setup.iss. Copies files only: no service, driver, firewall rule or IIS change. -->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="IIS Log Finder" Manufacturer="IIS Log Finder" Version="$(AppVersion)"
+           UpgradeCode="5D0E7C52-6B1F-4E0B-9A55-3C1D8F27A9E4" Scope="perMachine">
+    <MajorUpgrade DowngradeErrorMessage="A newer version of IIS Log Finder is already installed." />
+    <!-- Several cabinets, so they are compressed in parallel. -->
+    <MediaTemplate EmbedCab="yes" MaximumUncompressedMediaSize="40" />
+
+    <Icon Id="app.ico" SourceFile="..\..\src\IISLogFinder.App\app.ico" />
+    <Property Id="ARPPRODUCTICON" Value="app.ico" />
+
+    <Property Id="OSBUILD">
+      <RegistrySearch Id="OsBuild" Root="HKLM" Key="SOFTWARE\Microsoft\Windows NT\CurrentVersion"
+                      Name="CurrentBuildNumber" Type="raw" />
+    </Property>
+    <Launch Condition="Installed OR OSBUILD &gt;= 14393"
+            Message="IIS Log Finder requires Windows 10 version 1607, Windows Server 2016, or later." />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="IIS Log Finder" />
+    </StandardDirectory>
+
+    <Feature Id="Main" Title="IIS Log Finder">
+      <Component Directory="INSTALLFOLDER">
+        <File Id="AppExe" Source="$(AppDir)\IISLogFinder.exe" KeyPath="yes">
+          <Shortcut Id="StartMenu" Name="IIS Log Finder" Directory="ProgramMenuFolder"
+                    WorkingDirectory="INSTALLFOLDER" Advertise="yes" Icon="app.ico" />
+        </File>
+      </Component>
+      <Files Directory="INSTALLFOLDER" Include="$(AppDir)\**">
+        <Exclude Files="$(AppDir)\IISLogFinder.exe" />
+      </Files>
+    </Feature>
+  </Package>
+</Wix>

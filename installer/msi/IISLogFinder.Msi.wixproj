@@ -1,0 +1,13 @@
+<!-- Packages dist\app (created by build.ps1) as an MSI. WiX is restored from NuGet. -->
+<Project Sdk="WixToolset.Sdk/5.0.2">
+  <PropertyGroup>
+    <Version Condition="'$(AppVersion)' != ''">$(AppVersion)</Version>
+    <Version Condition="'$(AppVersion)' == ''">1.1.0</Version>
+    <OutputName>IISLogFinder-$(Version)</OutputName>
+    <InstallerPlatform>x64</InstallerPlatform>
+    <DebugType>none</DebugType>
+    <DefaultCompressionLevel>high</DefaultCompressionLevel>
+    <AppDir>$(MSBuildThisFileDirectory)..\..\dist\app</AppDir>
+    <DefineConstants>AppVersion=$(Version);AppDir=$(AppDir)</DefineConstants>
+  </PropertyGroup>
+</Project>
